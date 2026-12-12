@@ -1,0 +1,21 @@
+node_modules/
+dist/
+
+# Build products and packages
+node_modules/
+dist/
+*.exe
+*.vsix
+*.lnk
+# Local configuration and diagnostic artifacts
+.env
+.env.*
+*.local.json
+*.log
+*.build_log.htm
+*.lst
+*.uvguix.*
+*.uvoptx
+*.uvopt
+.vscode/
+__pycache__/

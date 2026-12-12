@@ -1,0 +1,424 @@
+{
+  "masks": {
+    "c": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)|'''[\\s\\S]*?(?:'''|$)|`(?:\\\\[\\s\\S]|[^`\\\\])*(?:`|$)|/\\*[\\s\\S]*?(?:\\*/|$)|//[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "rust": "/\\*[\\s\\S]*?(?:\\*/|$)|//[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "python": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)|'''[\\s\\S]*?(?:'''|$)|#[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "js": "`(?:\\\\[\\s\\S]|[^`\\\\])*(?:`|$)|/\\*[\\s\\S]*?(?:\\*/|$)|//[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "php": "/\\*[\\s\\S]*?(?:\\*/|$)|//[^\\n]*|#[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "hash": "#[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "lua": "(?:--)?\\[\\[[\\s\\S]*?(?:\\]\\]|$)|--[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "matlab": "%[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "sql": "/\\*[\\s\\S]*?(?:\\*/|$)|--[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))|`(?:\\\\[\\s\\S]|[^`\\\\])*(?:`|$)",
+    "shell": "#[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))|`(?:\\\\[\\s\\S]|[^`\\\\])*(?:`|$)",
+    "ps": "<#[\\s\\S]*?(?:#>|$)|#[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "html": "<!--[\\s\\S]*?(?:-->|$)|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "css": "/\\*[\\s\\S]*?(?:\\*/|$)|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))",
+    "json": "\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))",
+    "yaml": "#[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*(?:\"|(?=\\n|$))|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*(?:'|(?=\\n|$))"
+  },
+  "languages": [
+    {
+      "name": "C",
+      "ids": ["c"],
+      "ext": ["c", "h"],
+      "syntax": "c",
+      "typos": {
+        "pritnf": "printf",
+        "prinf": "printf",
+        "pirntf": "printf",
+        "printff": "printf",
+        "sacnf": "scanf"
+      },
+      "rules": []
+    },
+    {
+      "name": "C++",
+      "ids": ["cpp"],
+      "ext": [
+        "cpp",
+        "cc",
+        "cxx",
+        "hpp",
+        "hh",
+        "hxx",
+        "inl"
+      ],
+      "syntax": "c",
+      "typos": {
+        "pritnf": "printf",
+        "prinf": "printf",
+        "pirntf": "printf",
+        "printff": "printf",
+        "sacnf": "scanf"
+      },
+      "rules": [
+        ["^(\\s*)std::cuot(?=\\s*<<)", "std::cout"],
+        ["^(\\s*)std::cni(?=\\s*>>)", "std::cin"]
+      ]
+    },
+    {
+      "name": "Python",
+      "ids": ["python"],
+      "ext": [
+        "py",
+        "pyw",
+        "pyi"
+      ],
+      "syntax": "python",
+      "typos": {
+        "pritn": "print",
+        "pirnt": "print",
+        "prnit": "print",
+        "prinrt": "print",
+        "imput": "input",
+        "inptu": "input",
+        "rnage": "range"
+      },
+      "rules": []
+    },
+    {
+      "name": "JavaScript",
+      "ids": ["javascript", "javascriptreact"],
+      "ext": [
+        "js",
+        "jsx",
+        "mjs",
+        "cjs"
+      ],
+      "syntax": "js",
+      "typos": {
+        "cosnole.log": "console.log",
+        "conosle.log": "console.log",
+        "consloe.log": "console.log",
+        "console.lgo": "console.log",
+        "console.olg": "console.log",
+        "console.erorr": "console.error",
+        "cosnole.error": "console.error",
+        "document.getElementByID": "document.getElementById",
+        "JSON.parase": "JSON.parse",
+        "conosle.warn": "console.warn",
+        "cosnole.warn": "console.warn",
+        "conosle.error": "console.error",
+        "cosnole.info": "console.info",
+        "consloe.error": "console.error",
+        "cosnole.lgo": "console.log",
+        "consloe.lgo": "console.log",
+        "conosle.lgo": "console.log"
+      },
+      "rules": []
+    },
+    {
+      "name": "TypeScript",
+      "ids": ["typescript", "typescriptreact"],
+      "ext": [
+        "ts",
+        "tsx",
+        "mts",
+        "cts"
+      ],
+      "syntax": "js",
+      "typos": {
+        "cosnole.log": "console.log",
+        "conosle.log": "console.log",
+        "consloe.log": "console.log",
+        "console.lgo": "console.log",
+        "console.olg": "console.log",
+        "console.erorr": "console.error",
+        "cosnole.error": "console.error",
+        "document.getElementByID": "document.getElementById",
+        "JSON.parase": "JSON.parse",
+        "conosle.warn": "console.warn",
+        "cosnole.warn": "console.warn",
+        "conosle.error": "console.error",
+        "cosnole.info": "console.info",
+        "consloe.error": "console.error",
+        "cosnole.lgo": "console.log",
+        "consloe.lgo": "console.log",
+        "conosle.lgo": "console.log"
+      },
+      "rules": []
+    },
+    {
+      "name": "Java",
+      "ids": ["java"],
+      "ext": ["java"],
+      "syntax": "c",
+      "typos": {
+        "System.out.pritnln": "System.out.println",
+        "System.out.printIn": "System.out.println",
+        "System.out.prinln": "System.out.println",
+        "System.out.printl": "System.out.println",
+        "System.our.println": "System.out.println",
+        "Sytem.out.println": "System.out.println"
+      },
+      "rules": []
+    },
+    {
+      "name": "C#",
+      "ids": ["csharp"],
+      "ext": ["cs", "csx"],
+      "syntax": "c",
+      "typos": {
+        "Console.Writeline": "Console.WriteLine",
+        "Console.WriteLien": "Console.WriteLine",
+        "Console.WriteLnie": "Console.WriteLine",
+        "console.WriteLine": "Console.WriteLine",
+        "Console.Readline": "Console.ReadLine",
+        "Conosle.WriteLine": "Console.WriteLine"
+      },
+      "rules": []
+    },
+    {
+      "name": "Go",
+      "ids": ["go"],
+      "ext": ["go"],
+      "syntax": "c",
+      "typos": {
+        "fmt.Prinln": "fmt.Println",
+        "fmt.Pritnln": "fmt.Println",
+        "fmt.PrintIn": "fmt.Println",
+        "fmt.Prinf": "fmt.Printf",
+        "fmt.println": "fmt.Println",
+        "fmt.Pritnf": "fmt.Printf"
+      },
+      "rules": []
+    },
+    {
+      "name": "Rust",
+      "ids": ["rust"],
+      "ext": ["rs"],
+      "syntax": "rust",
+      "typos": {
+        "pritnln!": "println!",
+        "prinln!": "println!",
+        "prnitln!": "println!",
+        "pritn!": "print!",
+        "formta!": "format!",
+        "eprinln!": "eprintln!"
+      },
+      "rules": []
+    },
+    {
+      "name": "Kotlin",
+      "ids": ["kotlin"],
+      "ext": ["kt", "kts"],
+      "syntax": "c",
+      "typos": {
+        "pritnln": "println",
+        "prinln": "println",
+        "prnitln": "println",
+        "pritn": "print"
+      },
+      "rules": []
+    },
+    {
+      "name": "Swift",
+      "ids": ["swift"],
+      "ext": ["swift"],
+      "syntax": "c",
+      "typos": {
+        "pritn": "print",
+        "prnit": "print",
+        "pirnt": "print"
+      },
+      "rules": []
+    },
+    {
+      "name": "Dart",
+      "ids": ["dart"],
+      "ext": ["dart"],
+      "syntax": "c",
+      "typos": {
+        "pritn": "print",
+        "prnit": "print",
+        "pirnt": "print",
+        "debugPritn": "debugPrint"
+      },
+      "rules": []
+    },
+    {
+      "name": "PHP",
+      "ids": ["php"],
+      "ext": ["php", "phtml"],
+      "syntax": "php",
+      "typos": {
+        "var_dunp": "var_dump",
+        "strln": "strlen",
+        "prnit_r": "print_r",
+        "jsno_encode": "json_encode"
+      },
+      "rules": [
+        ["^(\\s*(?:<\\?php\\s+)?)ehco(?=\\s)", "echo"]
+      ]
+    },
+    {
+      "name": "Ruby",
+      "ids": ["ruby"],
+      "ext": ["rb", "rake"],
+      "syntax": "hash",
+      "typos": {
+        "pritn": "print"
+      },
+      "rules": [
+        ["^(\\s*)ptus(?=\\s|\\()", "puts"]
+      ]
+    },
+    {
+      "name": "Lua",
+      "ids": ["lua"],
+      "ext": ["lua"],
+      "syntax": "lua",
+      "typos": {
+        "pritn": "print",
+        "prnit": "print",
+        "table.inset": "table.insert",
+        "string.formta": "string.format"
+      },
+      "rules": []
+    },
+    {
+      "name": "R",
+      "ids": ["r"],
+      "ext": ["r"],
+      "syntax": "hash",
+      "typos": {
+        "pritn": "print",
+        "prnit": "print",
+        "read.cvs": "read.csv",
+        "data.farme": "data.frame"
+      },
+      "rules": []
+    },
+    {
+      "name": "MATLAB",
+      "ids": ["matlab"],
+      "ext": ["m"],
+      "syntax": "matlab",
+      "typos": {
+        "dsip": "disp",
+        "fpritnf": "fprintf",
+        "pirntf": "fprintf",
+        "plto": "plot"
+      },
+      "rules": []
+    },
+    {
+      "name": "SQL",
+      "ids": [
+        "sql",
+        "mysql",
+        "pgsql"
+      ],
+      "ext": ["sql"],
+      "syntax": "sql",
+      "typos": {},
+      "rules": [
+        ["^(\\s*)SELE(?:TC|T)(?=\\s)", "SELECT"],
+        ["^(\\s*)sele(?:tc|t)(?=\\s)", "select"],
+        ["^(\\s*)SLECT(?=\\s)", "SELECT"],
+        ["^(\\s*)slect(?=\\s)", "select"]
+      ]
+    },
+    {
+      "name": "Shell",
+      "ids": ["shellscript"],
+      "ext": [
+        "sh",
+        "bash",
+        "zsh"
+      ],
+      "syntax": "shell",
+      "typos": {},
+      "rules": [
+        ["^(\\s*)ehco(?=\\s)", "echo"],
+        ["^(\\s*)exprot(?=\\s)", "export"]
+      ]
+    },
+    {
+      "name": "PowerShell",
+      "ids": ["powershell"],
+      "ext": ["ps1", "psm1"],
+      "syntax": "ps",
+      "typos": {},
+      "rules": [
+        ["^(\\s*)Write-Hsot(?=\\s)", "Write-Host"],
+        ["^(\\s*)Write-Ouput(?=\\s)", "Write-Output"]
+      ]
+    },
+    {
+      "name": "HTML",
+      "ids": ["html"],
+      "ext": ["html", "htm"],
+      "syntax": "html",
+      "typos": {},
+      "rules": [
+        ["(<[a-zA-Z][^<>]{0,400}\\s)calss(?=\\s*=)", "class"],
+        ["(<a\\s[^<>]{0,400})herf(?=\\s*=)", "href"],
+        ["(<img\\s[^<>]{0,400})scr(?=\\s*=)", "src"]
+      ]
+    },
+    {
+      "name": "Vue",
+      "ids": ["vue"],
+      "ext": ["vue"],
+      "syntax": "html",
+      "typos": {},
+      "rules": [
+        ["(<[a-zA-Z][^<>]{0,400}\\s)calss(?=\\s*=)", "class"],
+        ["(<a\\s[^<>]{0,400})herf(?=\\s*=)", "href"],
+        ["(<img\\s[^<>]{0,400})scr(?=\\s*=)", "src"],
+        ["(<[a-zA-Z][^<>]{0,400}\\s)v-mdoel(?=\\s*=)", "v-model"]
+      ]
+    },
+    {
+      "name": "CSS",
+      "ids": [
+        "css",
+        "scss",
+        "less"
+      ],
+      "ext": [
+        "css",
+        "scss",
+        "less"
+      ],
+      "syntax": "css",
+      "typos": {},
+      "rules": [
+        ["((?:^|[;{])\\s*)colro(?=\\s*:)", "color"],
+        ["((?:^|[;{])\\s*)dispaly(?=\\s*:)", "display"],
+        ["((?:^|[;{])\\s*)backgroud(?=\\s*:)", "background"],
+        ["((?:^|[;{])\\s*)widht(?=\\s*:)", "width"],
+        ["((?:^|[;{])\\s*)heigth(?=\\s*:)", "height"],
+        ["((?:^|[;{])\\s*)font-szie(?=\\s*:)", "font-size"],
+        ["((?:^|[;{])\\s*)margni(?=\\s*:)", "margin"],
+        ["((?:^|[;{])\\s*)paddding(?=\\s*:)", "padding"]
+      ]
+    },
+    {
+      "name": "JSON",
+      "ids": ["json"],
+      "ext": ["json"],
+      "syntax": "json",
+      "typos": {},
+      "rules": [
+        ["((?:^|[\\[:,])\\s*)Ture(?=\\s*[,}\\]])", "true"]
+      ]
+    },
+    {
+      "name": "YAML",
+      "ids": ["yaml"],
+      "ext": ["yaml", "yml"],
+      "syntax": "yaml",
+      "typos": {},
+      "rules": [
+        ["^( *)\\t", "  "],
+        ["^(\\s*[a-zA-Z0-9_-]+)：(?=\\s|$)", ":"]
+      ]
+    }
+  ],
+  "wide": "，；：（）｛｝【】＝",
+  "ascii": ",;:(){}[]=",
+  "call": "((?:^|[;{}=])\\s*)([A-Za-z_][A-Za-z0-9_.]*!?)(?=\\s*\\()",
+  "pythonHeader": "^\\s*(?:(?:async\\s+)?(?:def|class|for|if|elif|while|with|except)\\s+.+|else|try|finally|except)\\s*$"
+}

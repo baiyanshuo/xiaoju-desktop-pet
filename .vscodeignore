@@ -1,0 +1,11 @@
+.gitignore
+.vscodeignore
+native/**
+scripts/**
+tests/**
+dist/*.vsix
+dist/*.gif
+dist/*.png
+dist/*.lnk
+dist/*.wav
+dist/BugPet-Keil-Preview.exe

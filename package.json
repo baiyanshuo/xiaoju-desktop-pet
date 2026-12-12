@@ -1,0 +1,27 @@
+{
+  "name": "bug-pet",
+  "displayName": "报错桌宠",
+  "description": "写代码时显示本地纠错建议，点击小橘分析当前文件的报错。",
+  "version": "0.3.6",
+  "publisher": "local-tools",
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "extensionKind": ["ui"],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "vscode:prepublish": "npm run build"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "bugPet.show", "title": "报错桌宠：显示桌宠" },
+      { "command": "bugPet.diagnose", "title": "报错桌宠：分析当前文件" },
+      { "command": "bugPet.correct", "title": "报错桌宠：应用小橘的修正" }
+    ],
+    "keybindings": [
+      { "command": "bugPet.correct", "key": "alt+q", "when": "editorTextFocus && !editorReadonly && bugPet.canCorrect" }
+    ]
+  }
+}
