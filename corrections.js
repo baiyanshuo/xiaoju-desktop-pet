@@ -103,7 +103,24 @@ async function scanText(language, text) {
       add(m.index+m[1].length, key, typos[key], profile.name+' · 函数名可能拼错了');
     }
   }
+  if (!issues.length && ['python','js','c','php','rust','json','css','lua','sql'].includes(syntax) &&
+      !(syntax==='js' && clean.includes('/')) && !(syntax==='rust' && source.includes("'")) &&
+      !(syntax==='c' && /#if|#define/.test(clean))) {
+    const stack = [], opens='([{', closes=')]}';
+    for (const m of clean.matchAll(/[()[\]{}]/g)) {
+      const i = closes.indexOf(m[0]);
+      if (i < 0) stack.push(m.index);
+      else if (stack.length && clean[stack.at(-1)] === opens[i]) stack.pop();
+      else return [bracket(clean,m.index,'右括号 '+m[0]+' 与前面的代码不匹配')];
+    }
+    const pos=stack.at(-1);
+    if (pos!==undefined) return [bracket(clean,pos,'左括号 '+clean[pos]+' 可能缺少对应的 '+closes[opens.indexOf(clean[pos])])];
+  }
   return issues;
+}
+function bracket(clean,pos,message) {
+  const prefix=clean.slice(0,pos);
+  return {line:prefix.split('\n').length-1, pos:pos-prefix.lastIndexOf('\n')-1, message, warning:true};
 }
 // Only construct a small, reviewable edit from an editor diagnostic or our local parser.
 // No command, range or replacement text is ever taken from the model response.

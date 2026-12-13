@@ -77,8 +77,8 @@ namespace BugPet
             }
             string clean=new string(chars);
             var lines=clean.Split('\n');
-            int trailing=syntax=="json" ? Pattern(@",(?=\s*[}\]])").Match(clean).Index : -1;
-            if(trailing==0 && !clean.StartsWith(",")) trailing=-1;
+            var comma=syntax=="json" ? Pattern(@",(?=\s*[}\]])").Match(clean) : null;
+            int trailing=comma!=null && comma.Success ? comma.Index : -1;
             int offset=0;
             for(int i=0;i<lines.Length;offset+=lines[i++].Length+1) {
                 string code=lines[i],line=raw[i];
@@ -115,7 +115,31 @@ namespace BugPet
                     return Edit(i,line,m.Groups[2].Index,key.Length,next,name+" · "+key+" 是否应为 "+next+"？");
                 }
             }
-            return null;
+            // Do not guess an edit for unmatched delimiters. Preprocessor branches,
+            // regex literals and Rust lifetimes can change the meaning of a bracket.
+            if(!new[]{"python","js","c","php","rust","json","css","lua","sql"}.Contains(syntax)
+                || (syntax=="js" && clean.Contains("/")) || (syntax=="rust" && source.Contains("'"))
+                || (syntax=="c" && (clean.Contains("#if") || clean.Contains("#define")))) return null;
+            const string opens="([{",closes=")]}";
+            var stack=new Stack<int>();
+            for(int j=0;j<clean.Length;j++) {
+                int close=closes.IndexOf(clean[j]);
+                if(opens.IndexOf(clean[j])>=0) stack.Push(j);
+                else if(close>=0) {
+                    if(stack.Count==0 || clean[stack.Peek()]!=opens[close])
+                        return Bracket(clean,j,"右括号 "+clean[j]+" 与前面的代码不匹配。");
+                    stack.Pop();
+                }
+            }
+            if(stack.Count==0) return null;
+            int at=stack.Peek();
+            return Bracket(clean,at,"左括号 "+clean[at]+" 可能缺少对应的 "+closes[opens.IndexOf(clean[at])]+"。");
+        }
+        static Finding Bracket(string source,int pos,string reason)
+        {
+            int line=1;
+            for(int j=0;j<pos;j++) if(source[j]=='\n') line++;
+            return new Finding{Line=line,Reason=reason};
         }
     }
 }

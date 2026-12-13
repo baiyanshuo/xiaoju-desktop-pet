@@ -196,7 +196,7 @@ namespace BugPet
             source=source.Replace("\r\n","\n").Replace('\r','\n');
             var language=LanguageChecks.For(file);
             var local=language!=null && (language.name=="C" || language.name=="C++") ? Local(source) : null;
-            if(local==null && language!=null && language.name!="C") local=language.Check(source);
+            if(local==null && language!=null) local=language.Check(source);
             var build=Compiler(log ?? "",file,source.Count(c=>c=='\n')+1);
             if(build!=null) CheckFunctionName(build,source);
             if (local!=null && build!=null && Math.Abs(build.Line-local.Line)<=1)

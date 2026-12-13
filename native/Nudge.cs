@@ -55,10 +55,116 @@ namespace BugPet
         internal static void Play(bool opening=false)
         {
             if(!Enabled) return;
+            Voice.Queue(null,opening);
+        }
+    }
+
+    // Only fixed local phrases reach the audio player. Diagnostics are never spoken verbatim.
+    static class Voice
+    {
+        static readonly object gate=new object();
+        static readonly string[] greetings={"intro","hello","here"};
+        static int index;
+        static bool playing,openingNow,waitingOpening;
+        static string waiting;
+        static readonly System.Diagnostics.Stopwatch clock=System.Diagnostics.Stopwatch.StartNew();
+        static long lastClick=-10000;
+        static string Flag(bool greeting) {
+            return Path.Combine(Chime.Folder,greeting?"no-greeting":"no-voice-alert");
+        }
+        internal static bool Enabled(bool greeting) { return !File.Exists(Flag(greeting)); }
+        internal static void Set(bool greeting,bool enabled) {
+            Directory.CreateDirectory(Chime.Folder);
+            if(enabled) File.Delete(Flag(greeting));
+            else File.WriteAllText(Flag(greeting),"1");
+        }
+        internal static string Choose(string reason,bool compiler) {
+            string s=(reason??"").ToLowerInvariant();
+            if(s.Contains("标点") || s.Contains("逗号") || s.Contains("punctuation")) return "mark";
+            if(s.Contains("分号") || s.Contains("semicolon") || s.Contains("expected ';'") || s.Contains("';' expected")) return "semicolon";
+            if(s.Contains("冒号") || s.Contains("expected ':'")) return "colon";
+            if(s.Contains("括号") || s.Contains("bracket") || s.Contains("parenthes") || s.Contains("unclosed") || s.Contains("was never closed")) return "bracket";
+            if(s.Contains("拼错") || s.Contains("拼写") || s.Contains("是否应为") || s.Contains("did you mean")) return "spelling";
+            return compiler?"compiler":"issue";
+        }
+        internal static void Alert(string reason,bool compiler=false) {
+            Queue(Choose(reason,compiler),false);
+        }
+        internal static void Greet() {
+            if(!Chime.Enabled || clock.ElapsedMilliseconds-lastClick<850) return;
+            lastClick=clock.ElapsedMilliseconds;
+            if(Queue(greetings[index],true)) index=(index+1)%greetings.Length;
+        }
+        internal static string Phrase(string name) {
+            switch(name) {
+                case "intro": return "嗨！我是小橘，你的桌面编程搭子！";
+                case "hello": return "嗨，小橘来啦！";
+                case "here": return "我在呀，一起看看吧！";
+                case "issue": return "咦，代码有个小问题，快来看看吧！";
+                case "compiler": return "编译报错啦，点我看看原因吧！";
+                case "bracket": return "咦，括号好像没配对哦！";
+                case "semicolon": return "抓到啦！漏了个分号。";
+                case "colon": return "这里好像少了一个冒号哦！";
+                case "mark": return "这个标点，好像用错啦！";
+                case "spelling": return "小橘发现，这里可能拼错啦！";
+                default: return null;
+            }
+        }
+        static bool Speak(string name) {
+            var phrase=Phrase(name);
+            if(phrase==null) return false;
+            try {
+                using(var voice=new System.Speech.Synthesis.SpeechSynthesizer()) {
+                    foreach(var item in voice.GetInstalledVoices()) {
+                        if(!item.Enabled || item.VoiceInfo.Culture.TwoLetterISOLanguageName!="zh") continue;
+                        voice.SelectVoice(item.VoiceInfo.Name);
+                        voice.Speak(phrase);
+                        return true;
+                    }
+                }
+            } catch { /* Fall back to the original chime. */ }
+            return false;
+        }
+        internal static byte[] Clip(string name) {
+            using(var resource=typeof(Voice).Assembly.GetManifestResourceStream("BugPet.voice."+name+".wav"))
+            using(var bytes=new MemoryStream()) {
+                if(resource==null) return null;
+                resource.CopyTo(bytes);
+                return bytes.ToArray();
+            }
+        }
+        internal static bool Queue(string name,bool opening) {
+            if(!Chime.Enabled) return false;
+            lock(gate) {
+                if(playing) {
+                    if(openingNow==opening || name==null || waiting!=null) return false;
+                    waiting=name;
+                    waitingOpening=opening;
+                    return true;
+                }
+                playing=true;
+                openingNow=opening;
+            }
             System.Threading.ThreadPool.QueueUserWorkItem(delegate {
-                try { using(var audio=new SoundPlayer(new MemoryStream(Wave(opening)))) audio.PlaySync(); }
-                catch { /* Audio is optional, the visual reminder remains available. */ }
+                while(true) {
+                    try {
+                        if(Chime.Enabled) {
+                            bool spoken=name!=null && Enabled(opening);
+                            byte[] data=spoken ? Clip(name) : null;
+                            if(data!=null || !spoken || !Speak(name)) {
+                                using(var audio=new SoundPlayer(new MemoryStream(data??Chime.Wave(opening)))) audio.PlaySync();
+                            }
+                        }
+                    } catch { /* Audio is optional. */ }
+                    lock(gate) {
+                        if(waiting==null) { playing=false; return; }
+                        name=waiting;
+                        waiting=null;
+                        opening=openingNow=waitingOpening;
+                    }
+                }
             });
+            return true;
         }
     }
 

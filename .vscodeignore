@@ -9,3 +9,5 @@ dist/*.png
 dist/*.lnk
 dist/*.wav
 dist/BugPet-Keil-Preview.exe
+dist/BugPet-Keil.exe
+docs/**

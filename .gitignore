@@ -1,6 +1,3 @@
-node_modules/
-dist/
-
 # Build products and packages
 node_modules/
 dist/
@@ -19,3 +16,11 @@ dist/
 *.uvopt
 .vscode/
 __pycache__/
+native/voice/*.wav
+model.dat
+tokens.txt
+cost-cny.txt
+*.pem
+*.key
+*.pfx
+*.p12

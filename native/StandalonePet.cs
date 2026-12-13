@@ -76,7 +76,7 @@ namespace BugPet
                 editor=foreground;
             else if(pinned==null)
             {
-                if(app!="xiaoju" && app!="bugpet") editor=IntPtr.Zero;
+                if(app!="xiaoju" && app!="bugpet" && app!="bugpet-keil") editor=IntPtr.Zero;
                 if(!clicked) { pet.SetStandaloneIssue(false); return; }
             }
             if(editor==IntPtr.Zero && pinned==null)
@@ -123,7 +123,7 @@ namespace BugPet
             bubble=new Nudge(data.Location+" · "+data.Origin,description,f.Replacement,f.Replacement,delegate { Open(data); },apply);
             bubble.Closed+=delegate { bubble=null; };
             bubble.ShowBy(pet.Bounds,Screen.FromControl(pet).WorkingArea);
-            Chime.Play();
+            Voice.Alert(f.Reason+" "+f.Compiler,f.Compiler!=null);
         }
 
         internal void Open(SourceView data)

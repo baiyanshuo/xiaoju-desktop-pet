@@ -114,12 +114,30 @@ namespace BugPet
             }
             menu.Opening+=delegate { actions.Enabled=!analyzing && !hasIssue; };
             menu.Items.Add(actions);
-            var sound = new ToolStripMenuItem("提示音") { Checked=Chime.Enabled };
+            var sound = new ToolStripMenuItem("声音总开关") { Checked=Chime.Enabled };
             sound.Click += delegate {
                 try { Chime.Enabled=!Chime.Enabled; sound.Checked=Chime.Enabled; if(sound.Checked) Chime.Play(); }
                 catch { MessageBox.Show("无法保存提示音设置。"); }
             };
             menu.Items.Add(sound);
+            var greeting = new ToolStripMenuItem("点击问候");
+            var alerts = new ToolStripMenuItem("报错语音");
+            menu.Opening+=delegate {
+                sound.Checked=Chime.Enabled;
+                greeting.Checked=Voice.Enabled(true);
+                alerts.Checked=Voice.Enabled(false);
+                greeting.Enabled=alerts.Enabled=sound.Checked;
+            };
+            greeting.Click+=delegate {
+                try { Voice.Set(true,!greeting.Checked); if(Voice.Enabled(true)) Voice.Greet(); }
+                catch { MessageBox.Show("无法保存语音设置。"); }
+            };
+            alerts.Click+=delegate {
+                try { Voice.Set(false,!alerts.Checked); }
+                catch { MessageBox.Show("无法保存语音设置。"); }
+            };
+            menu.Items.Add(greeting);
+            menu.Items.Add(alerts);
             menu.Items.Add("试一下提醒", null, delegate { Demo(); });
             menu.Items.Add("关闭桌宠", null, delegate { Send(new { action = "closed" }); Close(); });
             ContextMenuStrip = menu;
@@ -130,7 +148,7 @@ namespace BugPet
         {
             if (inactive) return;
             var front=EditorSource.ProgramName(EditorSource.GetForegroundWindow());
-            if (front=="xiaoju" || front=="bugpet") return;
+            if (front=="xiaoju" || front=="bugpet" || front=="bugpet-keil") return;
             bool hide;
             if (standalone!=null)
             {
@@ -180,7 +198,7 @@ namespace BugPet
             var sample=SourceCheck.Inspect("示例.c","unsigned char key_read()\nunsigned char num;","本地示例",null);
             var bubble=new Nudge("小橘 · 提醒示例",sample.Issue.Reason,sample.Issue.Replacement,sample.Issue.Replacement,null);
             bubble.ShowBy(Bounds,Screen.FromControl(this).WorkingArea);
-            Chime.Play();
+            Voice.Alert(sample.Issue.Reason);
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -283,7 +301,7 @@ namespace BugPet
                             String.IsNullOrEmpty(message.text) ? "Alt+Q 查看快速修复" : message.text+" · Alt+Q 修正",null,CaptureIssue);
                         inlineHint.Closed+=delegate { inlineHint=null; };
                         inlineHint.ShowBy(Bounds,Screen.FromControl(this).WorkingArea);
-                        Chime.Play();
+                        Voice.Alert(message.note);
                     }
                     hint.SetToolTip(this, hasIssue
                         ? (String.IsNullOrEmpty(message.text) ? "发现报错或警告" : message.text + " · 在编辑器按 Alt+Q 修正") + " · 点击分析"
@@ -426,7 +444,7 @@ namespace BugPet
             if (e.Button != MouseButtons.Left) return;
             Capture = false;
             if (!moved && ClientRectangle.Contains(e.Location)) {
-                Chime.Play(true);
+                Voice.Greet();
                 CaptureIssue();
             }
         }

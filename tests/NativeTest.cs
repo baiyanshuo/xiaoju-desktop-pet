@@ -24,6 +24,22 @@ namespace BugPet {
     }
     [STAThread] static int Main(string[] args){
       try{
+        foreach(string name in new[]{"intro","hello","here","issue","compiler","semicolon","bracket","colon","mark","spelling"}) {
+            var clip=Voice.Clip(name);
+            Require(!String.IsNullOrEmpty(Voice.Phrase(name)),"offline phrase "+name);
+            if(clip==null) continue;
+            using(var player=new System.Media.SoundPlayer(new MemoryStream(clip))) {
+                player.Load();
+                Require(clip.Length>20000 && player.IsLoadCompleted && BitConverter.ToInt32(clip,24)==24000,"voice "+name);
+            }
+        }
+        Require(Voice.Choose("上一条语句末尾可能少了英文分号。",false)=="semicolon" &&
+            Voice.Choose("代码里有中文标点",false)=="mark" &&
+            Voice.Choose("括号不匹配",false)=="bracket" &&
+            Voice.Choose("C141",true)=="compiler" &&
+            Voice.Choose("这里缺少冒号",false)=="colon" &&
+            Voice.Choose("变量名可能拼错了",false)=="spelling" &&
+            Voice.Choose(null,false)=="issue","voice selection");
         var coverage=new[] {
             new[]{"c","pritnf(1);","printf(1);"}, new[]{"cpp","std::cuot << 1;","std::cout << 1;"},
             new[]{"py","pritn(1)","print(1)"}, new[]{"js","cosnole.log(1);","console.log(1);"},
@@ -45,7 +61,16 @@ namespace BugPet {
             var bad=SourceCheck.Inspect(file,c[1],"test",null).Issue;
             var good=SourceCheck.Inspect(file,c[2],"test",null).Issue;
             Require(bad!=null && bad.Line==1 && bad.Replacement==c[2] && good==null,"saved-file rule and clean counterpart: "+c[0]);
+            var path=Path.Combine(root,file);
+            File.WriteAllText(path,c[1]);
+            var picked=EditorSource.Read(IntPtr.Zero,path,false);
+            Require(EditorSource.IsSource(path) && picked.Issue.Replacement==c[2] && picked.Keil==null &&
+                picked.Excerpt().Contains("语言：") && File.ReadAllText(path)==c[1],"read only follow: "+c[0]);
         }
+        var bracket=SourceCheck.Inspect("a.java","void f(){\n  run(1];\n}","test",null).Issue;
+        Require(bracket.Line==2 && bracket.Replacement==null && bracket.Reason.Contains("括号"),"bracket hint only");
+        Require(SourceCheck.Inspect("a.ts","/*\nconsole.lgo(0)\n*/\nconst s = '【中文】';","test",null).Issue==null,"comments and Chinese strings");
+        Require(SourceCheck.Inspect("a.py","if True  # 中文注释\n    pass","test",null).Issue.Replacement=="if True:  # 中文注释","colon before comment");
         var fixture=Environment.GetEnvironmentVariable("MIKAN_KEIL_FIXTURE");
         if(!String.IsNullOrEmpty(fixture))
         {
